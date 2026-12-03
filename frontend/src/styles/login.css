@@ -327,3 +327,35 @@
     text-align: center;
   }
 }
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.login-logo {
+  width: 52px;
+  height: 52px;
+  background: #17365D;
+  color: #FFFFFF;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 4px solid #C6A34A;
+}
+
+.login-brand h1 {
+  color: #17365D;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.login-brand p {
+  color: #858D99;
+  font-size: 12px;
+  margin: 3px 0 0;
+}

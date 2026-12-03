@@ -3,7 +3,6 @@ import { useState } from 'react';
 import '../styles/login.css';
 
 // Internal demonstration accounts.
-// These emails are NOT displayed on the login page.
 const demoAccounts = [
   {
     email: 'admin@digilog.siu',
@@ -65,27 +64,53 @@ export default function Login({ onContinue }) {
   }
 
   return (
-    <div className="login-page">
+    <div className="login-container">
 
-      <header className="login-header">
-        <div className="brand">
-          <div className="brand-logo">D</div>
-          <div>
-            <h1>DIGILOG</h1>
-            <p>ACADEMIC MANAGEMENT PLATFORM</p>
-          </div>
+      {/* DIGILOG LOGO AND BRAND NAME */}
+      <div className="login-brand">
+
+        <div className="login-logo">
+          <svg
+            viewBox="0 0 24 24"
+            width="30"
+            height="30"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z" />
+            <path d="M4 5.5V22" />
+            <path d="M8 7h8M8 11h8" />
+          </svg>
         </div>
-      </header>
 
+        <div className="login-brand-text">
+          <h1>DIGILOG</h1>
+          <p>Digital Academic Logbook</p>
+        </div>
+
+      </div>
+
+      {/* MAIN LOGIN CONTENT */}
       <main className="login-main">
 
         {!selectedRole ? (
+
           <section className="access-section">
 
             <div className="welcome-text">
               <span className="gold-line"></span>
+
               <p className="eyebrow">WELCOME TO DIGILOG</p>
-              <h2>Your academic workspace,<br />all in one place.</h2>
+
+              <h2>
+                Your academic workspace,
+                <br />
+                all in one place.
+              </h2>
+
               <p className="welcome-description">
                 Sign in to access your personalized academic
                 management environment.
@@ -99,11 +124,14 @@ export default function Login({ onContinue }) {
                 onClick={() => selectRole('Administration')}
               >
                 <div className="access-icon">A</div>
+
                 <h3>Administration</h3>
+
                 <p>
                   Manage users, academic structures,
                   timetables and institutional records.
                 </p>
+
                 <span className="access-link">
                   Continue to login →
                 </span>
@@ -114,18 +142,23 @@ export default function Login({ onContinue }) {
                 onClick={() => selectRole('Supervisor')}
               >
                 <div className="access-icon">S</div>
+
                 <h3>Supervisor</h3>
+
                 <p>
                   Monitor assigned courses, follow
                   academic progress and consult reports.
                 </p>
+
                 <span className="access-link">
                   Continue to login →
                 </span>
               </button>
 
             </div>
+
           </section>
+
         ) : (
 
           <section className="form-section">
@@ -138,6 +171,7 @@ export default function Login({ onContinue }) {
             </button>
 
             <div className="form-heading">
+
               <div className="form-icon">
                 {selectedRole === 'Administration' ? 'A' : 'S'}
               </div>
@@ -150,9 +184,13 @@ export default function Login({ onContinue }) {
                 Enter your registered personal email address
                 to access your workspace.
               </p>
+
             </div>
 
-            <form className="login-form" onSubmit={handleSubmit}>
+            <form
+              className="login-form"
+              onSubmit={handleSubmit}
+            >
 
               <label htmlFor="email">
                 Personal email address
@@ -176,7 +214,10 @@ export default function Login({ onContinue }) {
                 </div>
               )}
 
-              <button type="submit" className="login-submit">
+              <button
+                type="submit"
+                className="login-submit"
+              >
                 Access my workspace →
               </button>
 
@@ -188,13 +229,18 @@ export default function Login({ onContinue }) {
             </div>
 
           </section>
+
         )}
 
       </main>
 
+      {/* FOOTER */}
       <footer className="login-footer">
         <p>© 2026 DIGILOG. All rights reserved.</p>
-        <p>Digital Academic Logbook and Management Platform</p>
+
+        <p>
+          Digital Academic Logbook and Management Platform
+        </p>
       </footer>
 
     </div>
