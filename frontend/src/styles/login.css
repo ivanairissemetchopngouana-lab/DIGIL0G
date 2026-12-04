@@ -219,6 +219,14 @@
 
 /* INPUTS */
 
+.login-brand {
+  display: flex;
+  margin-top: 40px;
+  flex-direction: column;    /* stack them */
+  align-items: center;
+  text-align: center;
+}
+
 .login-form label {
   display: block;
   font-size: 13px;
