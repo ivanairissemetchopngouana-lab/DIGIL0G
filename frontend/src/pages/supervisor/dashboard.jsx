@@ -95,11 +95,13 @@ export default function SupervisorDashboard({ user, onSignOut }) {
   function saveFollowUp(event) {
     event.preventDefault();
 
-    setFollowUps([
+     setFollowUps([
       {
         id: Date.now(),
         ...newFollowUp,
-        date: new Date().toISOString().slice(0, 10)
+        date: new Date().toISOString().slice(0, 10),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        author: user.email
       },
       ...followUps
     ]);
@@ -436,12 +438,13 @@ export default function SupervisorDashboard({ user, onSignOut }) {
                 <div className="followup-record" key={item.id}>
                   <div className="followup-record-heading">
                     <strong>{item.course}</strong>
-                    <span>{item.date}</span>
+                    <span>{item.date} {item.time}</span>
                   </div>
                   <p><b>Progress:</b> {item.progress}</p>
                   <p><b>Observation:</b> {item.observation}</p>
                   <p><b>Next action:</b> {item.nextAction}</p>
                   <p><b>Status:</b> {item.status || 'In progress'}</p>
+                  <p><b>Recorded by:</b> {item.author || 'Not recorded'}</p>
                 </div>
               ))
             )}
