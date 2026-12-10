@@ -78,7 +78,8 @@ export default function SupervisorDashboard({ user, onSignOut }) {
     course: '',
     progress: '',
     observation: '',
-    nextAction: ''
+    nextAction: '',
+    status: 'In progress'
   });
 
   const [historyPeriod, setHistoryPeriod] = useState('week');
@@ -107,7 +108,8 @@ export default function SupervisorDashboard({ user, onSignOut }) {
       course: '',
       progress: '',
       observation: '',
-      nextAction: ''
+      nextAction: '',
+      status: 'In progress'
     });
 
     setMessage('Course follow-up saved in the local demonstration.');
@@ -397,6 +399,19 @@ export default function SupervisorDashboard({ user, onSignOut }) {
                     required
                   />
                 </div>
+                <div className="form-field">
+                  <label>Completion status</label>
+                  <select
+                    name="status"
+                    value={newFollowUp.status}
+                    onChange={updateFollowUp}
+                  >
+                    <option>Not started</option>
+                    <option>In progress</option>
+                    <option>Completed</option>
+                  </select>
+                </div>
+
               </div>
 
               <div className="form-actions">
@@ -426,6 +441,7 @@ export default function SupervisorDashboard({ user, onSignOut }) {
                   <p><b>Progress:</b> {item.progress}</p>
                   <p><b>Observation:</b> {item.observation}</p>
                   <p><b>Next action:</b> {item.nextAction}</p>
+                  <p><b>Status:</b> {item.status || 'In progress'}</p>
                 </div>
               ))
             )}
