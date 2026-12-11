@@ -117,6 +117,10 @@ export default function SupervisorDashboard({ user, onSignOut }) {
     setMessage('Course follow-up saved in the local demonstration.');
   }
 
+  const selectedSchedule = assignedSchedule.filter(
+  item => item.course === newFollowUp.course
+ );
+  
   return (
     <DashboardLayout
       user={user}
@@ -349,6 +353,21 @@ export default function SupervisorDashboard({ user, onSignOut }) {
             <div className="card-heading">
               <h3>Record a course update</h3>
             </div>
+
+            {newFollowUp.course && (
+              <div className="schedule-preview">
+                <strong>Schedule for this course</strong>
+                {selectedSchedule.length === 0 ? (
+                  <p>No sessions scheduled.</p>
+                ) : (
+                  selectedSchedule.map((item, index) => (
+                    <p key={index}>
+                      {item.day} · {item.time} · {item.room} · {item.lecturer}
+                    </p>
+                  ))
+                )}
+              </div>
+            )}
 
             <form onSubmit={saveFollowUp}>
               <div className="form-grid">
