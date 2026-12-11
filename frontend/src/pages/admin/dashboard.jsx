@@ -31,10 +31,24 @@ const initialUsers = [
   }
 ];
 
+const initialLevels = [
+  { id: 1, name: 'Year 1', academicYear: '2026-2027' },
+  { id: 2, name: 'Year 2', academicYear: '2026-2027' },
+  { id: 3, name: 'Year 3', academicYear: '2026-2027' },
+  { id: 4, name: 'Year 4', academicYear: '2026-2027' }
+];
+
+const initialClasses = [
+  { id: 1, name: 'Group A', levelId: 1 },
+  { id: 2, name: 'Group B', levelId: 1 },
+  { id: 3, name: 'Group A', levelId: 2 },
+  { id: 4, name: 'Group B', levelId: 2 }
+];
+
 const initialCourses = [
-  { id: 1, code: 'SWE101', name: 'Introduction to Software Engineering', level: 'Year 1' },
-  { id: 2, code: 'SWE102', name: 'Programming Fundamentals', level: 'Year 1' },
-  { id: 3, code: 'SWE103', name: 'Computer Systems', level: 'Year 1' }
+  { id: 1, code: 'SWE101', name: 'Introduction to Software Engineering', levelId: 1, classId: 1 },
+  { id: 2, code: 'SWE102', name: 'Programming Fundamentals', levelId: 1, classId: 1 },
+  { id: 3, code: 'SWE103', name: 'Computer Systems', levelId: 1, classId: 2 }
 ];
 
 const initialTimetable = [
@@ -52,6 +66,8 @@ const initialTimetable = [
 export default function AdminDashboard({ user, onSignOut }) {
   const [activePage, setActivePage] = useState('overview');
   const [users, setUsers] = useState(initialUsers);
+  const [levels, setLevels] = useState(initialLevels);
+  const [classes, setClasses] = useState(initialClasses);
   const [courses, setCourses] = useState(initialCourses);
   const [timetable, setTimetable] = useState(initialTimetable);
   const [message, setMessage] = useState('');
@@ -66,7 +82,18 @@ export default function AdminDashboard({ user, onSignOut }) {
   const [courseForm, setCourseForm] = useState({
     code: '',
     name: '',
-    level: 'Year 1'
+    levelId: 1,
+    classId: 1
+  });
+
+  const [levelForm, setLevelForm] = useState({
+    name: '',
+    academicYear: '2026-2027'
+  });
+
+  const [classForm, setClassForm] = useState({
+    name: '',
+    levelId: 1
   });
 
   const [scheduleForm, setScheduleForm] = useState({
@@ -85,10 +112,24 @@ export default function AdminDashboard({ user, onSignOut }) {
     });
   }
 
+  function updateLevelForm(event) {
+    setLevelForm({
+      ...levelForm,
+      [event.target.name]: event.target.value
+    });
+  }
+
+  function updateClassForm(event) {
+    setClassForm({
+      ...classForm,
+      [event.target.name]: event.target.name === 'levelId' ? parseInt(event.target.value, 10) : event.target.value
+    });
+  }
+
   function updateCourseForm(event) {
     setCourseForm({
       ...courseForm,
-      [event.target.name]: event.target.value
+      [event.target.name]: event.target.value === '' ? (event.target.name === 'levelId' ? 1 : event.target.name === 'classId' ? 1 : '') : parseInt(event.target.value, 10)
     });
   }
 
@@ -135,6 +176,155 @@ export default function AdminDashboard({ user, onSignOut }) {
     setMessage('User added to this demonstration dashboard.');
   }
 
+  function addLevel(event) {
+    event.preventDefault();
+
+    if (!levelForm.name.trim()) {
+      setMessage('Please enter a level name.');
+      return;
+    }
+
+    const levelExists = levels.some(item => item.name.toLowerCase() === levelForm.name.toLowerCase());
+
+    if (levelExists) {
+      setMessage('This academic level already exists.');
+      return;
+    }
+
+    const newLevel = {
+      id: Date.now(),
+      ...levelForm
+    };
+
+    setLevels([...levels, newLevel]);
+    setLevelForm({
+      name: '',
+      academicYear: '2026-2027'
+    });
+
+    setMessage('Academic level added successfully.');
+  }
+
+  function addClass(event) {
+    event.preventDefault();
+
+    if (!classForm.name.trim()) {
+      setMessage('Please enter a class name.');
+      return;
+    }
+
+    const classExists = classes.some(
+      item => item.name.toLowerCase() === classForm.name.toLowerCase() && item.levelId === classForm.levelId
+    );
+
+    if (classExists) {
+      setMessage('A class with this name already exists for this level.');
+      return;
+    }
+
+    const newClass = {
+      id: Date.now(),
+      ...classForm
+    };
+
+    setClasses([...classes, newClass]);
+    setClassForm({
+      name: '',
+      levelId: levels[0]?.id || 1
+    });
+
+    setMessage('Class added successfully.');
+  }
+
+  function updateLevel(event) {
+    event.preventDefault();
+
+    if (!levelForm.name.trim()) {
+      setMessage('Please enter a level name.');
+      return;
+    }
+
+    const levelExists = levels.some(
+      item => item.id !== levelForm.id && item.name.toLowerCase() === levelForm.name.toLowerCase()
+    );
+
+    if (levelExists) {
+      setMessage('This academic level name already exists.');
+      return;
+    }
+
+    setLevels(levels.map(level =>
+      level.id === levelForm.id ? { ...level, ...levelForm } : level
+    ));
+
+    setLevelForm({
+      name: '',
+      academicYear: '2026-2027'
+    });
+
+    setMessage('Academic level updated successfully.');
+  }
+
+  function updateClass(event) {
+    event.preventDefault();
+
+    if (!classForm.name.trim()) {
+      setMessage('Please enter a class name.');
+      return;
+    }
+
+    const classExists = classes.some(
+      item => item.id !== classForm.id && item.name.toLowerCase() === classForm.name.toLowerCase() && item.levelId === classForm.levelId
+    );
+
+    if (classExists) {
+      setMessage('A class with this name already exists for this level.');
+      return;
+    }
+
+    setClasses(classes.map(cls =>
+      cls.id === classForm.id ? { ...cls, ...classForm } : cls
+    ));
+
+    setClassForm({
+      name: '',
+      levelId: 1
+    });
+
+    setMessage('Class updated successfully.');
+  }
+
+  function updateCourse(event) {
+    event.preventDefault();
+
+    if (!courseForm.code.trim() || !courseForm.name.trim()) {
+      setMessage('Please enter the course code and course name.');
+      return;
+    }
+
+    const codeExists = courses.some(
+      item => item.id !== courseForm.id && item.code.toLowerCase() === courseForm.code.toLowerCase()
+    );
+
+    if (codeExists) {
+      setMessage('This course code already exists.');
+      return;
+    }
+
+    setCourses(courses.map(course =>
+      course.id === courseForm.id ? { ...course, ...courseForm } : course
+    ));
+
+    setCourseForm({
+      code: '',
+      name: '',
+      levelId: 1,
+      classId: 1
+    });
+
+    setMessage('Course updated successfully.');
+  }
+
   function toggleUserStatus(id) {
     setUsers(users.map(item =>
       item.id === id
@@ -176,7 +366,8 @@ export default function AdminDashboard({ user, onSignOut }) {
     setCourseForm({
       code: '',
       name: '',
-      level: 'Year 1'
+      levelId: 1,
+      classId: 1
     });
 
     setMessage('Course added to this demonstration dashboard.');
@@ -436,11 +627,186 @@ export default function AdminDashboard({ user, onSignOut }) {
             </p>
           </div>
 
+          {/* ADD ACADEMIC LEVEL */}
+          <div className="dashboard-panel">
+            <div className="panel-heading">
+              <div>
+                <h3>Add an Academic Level</h3>
+                <p>Create a new academic level/year.</p>
+              </div>
+            </div>
+
+            <form onSubmit={addLevel}>
+              <div className="form-grid">
+                <div className="form-field">
+                  <label>Level Name</label>
+                  <input
+                    name="name"
+                    value={levelForm.name}
+                    onChange={updateLevelForm}
+                    placeholder="Example: Year 1"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label>Academic Year</label>
+                  <input
+                    name="academicYear"
+                    value={levelForm.academicYear}
+                    onChange={updateLevelForm}
+                    placeholder="Example: 2026-2027"
+                  />
+                </div>
+              </div>
+
+              <div className="form-actions">
+                <button className="primary-button" type="submit">
+                  <span>{levelForm.id ? 'Update' : 'Add'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* EDIT LEVEL FORM */}
+          {levels.some(level => level.id === levelForm.id) && (
+            <div className="dashboard-panel">
+              <div className="panel-heading">
+                <div>
+                  <h3>Edit Academic Level</h3>
+                  <p>Modify the selected academic level details.</p>
+                </div>
+              </div>
+
+              <form onSubmit={updateLevel}>
+                <div className="form-grid">
+                  <div className="form-field">
+                    <label>Level Name</label>
+                    <input
+                      name="name"
+                      value={levelForm.name}
+                      onChange={updateLevelForm}
+                      placeholder="Example: Year 1"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label>Academic Year</label>
+                    <input
+                      name="academicYear"
+                      value={levelForm.academicYear}
+                      onChange={updateLevelForm}
+                      placeholder="Example: 2026-2027"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-actions">
+                  <button className="primary-button" type="submit">
+                    Update Level
+                  </button>
+                </div>
+              </form>
+            </div>
+        )}
+
+        {/* MANAGE CLASSES */}
+          <div className="dashboard-panel">
+            <div className="panel-heading">
+              <div>
+                <h3>Manage Classes</h3>
+                <p>Assign classes to academic levels.</p>
+              </div>
+            </div>
+
+            <form onSubmit={addClass}>
+              <div className="form-grid">
+                <div className="form-field">
+                  <label>Class Name</label>
+                  <input
+                    name="name"
+                    value={classForm.name}
+                    onChange={updateClassForm}
+                    placeholder="Example: Group A"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label>Academic Level</label>
+                  <select
+                    name="levelId"
+                    value={classForm.levelId}
+                    onChange={updateClassForm}
+                  >
+                    {levels.map(level => (
+                      <option key={level.id} value={level.id}>
+                        {level.name} ({level.academicYear})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="form-actions">
+                <button className="primary-button" type="submit">
+                  <span>{classForm.id ? 'Update' : 'Add'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* EDIT CLASS FORM */}
+          {classes.some(cls => cls.id === classForm.id) && (
+            <div className="dashboard-panel">
+              <div className="panel-heading">
+                <div>
+                  <h3>Edit Class</h3>
+                  <p>Modify the selected class details.</p>
+                </div>
+              </div>
+
+              <form onSubmit={updateClass}>
+                <div className="form-grid">
+                  <div className="form-field">
+                    <label>Class Name</label>
+                    <input
+                      name="name"
+                      value={classForm.name}
+                      onChange={updateClassForm}
+                      placeholder="Example: Group A"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label>Academic Level</label>
+                    <select
+                      name="levelId"
+                      value={classForm.levelId}
+                      onChange={updateClassForm}
+                    >
+                      {levels.map(level => (
+                        <option key={level.id} value={level.id}>
+                          {level.name} ({level.academicYear})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="form-actions">
+                  <button className="primary-button" type="submit">
+                    Update Class
+                  </button>
+                </div>
+              </form>
+            </div>
+        )}
+
+        {/* COURSE MANAGEMENT */}
           <div className="dashboard-panel">
             <div className="panel-heading">
               <div>
                 <h3>Add a Course</h3>
-                <p>Create a course and associate it with an academic level.</p>
+                <p>Create a course and associate it with a level and class.</p>
               </div>
             </div>
 
@@ -469,26 +835,115 @@ export default function AdminDashboard({ user, onSignOut }) {
                 <div className="form-field">
                   <label>Academic Level</label>
                   <select
-                    name="level"
-                    value={courseForm.level}
+                    name="levelId"
+                    value={courseForm.levelId}
                     onChange={updateCourseForm}
                   >
-                    <option>Year 1</option>
-                    <option>Year 2</option>
-                    <option>Year 3</option>
-                    <option>Year 4</option>
+                    {levels.map(level => (
+                      <option key={level.id} value={level.id}>
+                        {level.name} ({level.academicYear})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="form-field">
+                  <label>Class</label>
+                  <select
+                    name="classId"
+                    value={courseForm.classId}
+                    onChange={updateCourseForm}
+                  >
+                    {classes.map(cls => (
+                      <option key={cls.id} value={cls.id}>
+                        {cls.name} (Level {cls.levelId})
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
 
               <div className="form-actions">
                 <button className="primary-button" type="submit">
-                  Add Course
+                  <span>{courseForm.id ? 'Update' : 'Add'}</span>
                 </button>
               </div>
             </form>
           </div>
 
+          {/* EDIT COURSE FORM */}
+          {courses.some(course => course.id === courseForm.id) && (
+            <div className="dashboard-panel">
+              <div className="panel-heading">
+                <div>
+                  <h3>Edit Course</h3>
+                  <p>Modify the selected course details.</p>
+                </div>
+              </div>
+
+              <form onSubmit={updateCourse}>
+                <div className="form-grid">
+                  <div className="form-field">
+                    <label>Course Code</label>
+                    <input
+                      name="code"
+                      value={courseForm.code}
+                      onChange={updateCourseForm}
+                      placeholder="Example: SWE104"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label>Course Name</label>
+                    <input
+                      name="name"
+                      value={courseForm.name}
+                      onChange={updateCourseForm}
+                      placeholder="Enter course name"
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label>Academic Level</label>
+                    <select
+                      name="levelId"
+                      value={courseForm.levelId}
+                      onChange={updateCourseForm}
+                    >
+                      {levels.map(level => (
+                        <option key={level.id} value={level.id}>
+                          {level.name} ({level.academicYear})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-field">
+                    <label>Class</label>
+                    <select
+                      name="classId"
+                      value={courseForm.classId}
+                      onChange={updateCourseForm}
+                    >
+                      {classes.map(cls => (
+                        <option key={cls.id} value={cls.id}>
+                          {cls.name} (Level {cls.levelId})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="form-actions">
+                  <button className="primary-button" type="submit">
+                    Update Course
+                  </button>
+                </div>
+              </form>
+            </div>
+        )}
+
+        {/* COURSES TABLE */}
           <div className="dashboard-panel">
             <div className="panel-heading">
               <h3>Courses ({courses.length})</h3>
@@ -501,6 +956,8 @@ export default function AdminDashboard({ user, onSignOut }) {
                     <th>Course Code</th>
                     <th>Course Name</th>
                     <th>Academic Level</th>
+                    <th>Class</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -508,7 +965,24 @@ export default function AdminDashboard({ user, onSignOut }) {
                     <tr key={course.id}>
                       <td>{course.code}</td>
                       <td>{course.name}</td>
-                      <td>{course.level}</td>
+                      <td>{levels.find(l => l.id === course.levelId)?.name || 'N/A'}</td>
+                      <td>{classes.find(c => c.id === course.classId)?.name || 'N/A'}</td>
+                      <td>
+                        <button
+                          className="table-action"
+                          type="button"
+                          onClick={() => {
+                            setCourseForm({
+                              code: course.code,
+                              name: course.name,
+                              levelId: course.levelId,
+                              classId: course.classId
+                            });
+                          }}
+                        >
+                          Edit
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
