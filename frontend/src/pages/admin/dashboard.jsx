@@ -206,15 +206,15 @@ export default function AdminDashboard({ user, onSignOut }) {
       return;
     }
 
-        const conflict = timetable.some(item =>
+    const conflict = timetable.some(item =>
       item.day === scheduleForm.day &&
-      item.time === scheduleForm.time &&
+      overlaps(item.time, scheduleForm.time) &&
       (item.lecturer === scheduleForm.lecturer ||
         item.className === scheduleForm.className)
     );
 
     if (conflict) {
-      setMessage('Conflict: the lecturer, class or room is already booked at that time.');
+      setMessage('Conflict: the lecturer or class is already booked at that time.');
       return;
     }
 
@@ -233,6 +233,8 @@ export default function AdminDashboard({ user, onSignOut }) {
       lecturer: '',
       time: '',
     });
+
+    setCustomTime(false);
 
     setMessage('Timetable entry added to this demonstration dashboard.');
   }
@@ -633,37 +635,37 @@ export default function AdminDashboard({ user, onSignOut }) {
                 </div>
 
                 <div className="form-field">
-                  <label>Session Time</label>
-                  <select
-                    value={customTime ? 'custom' : scheduleForm.time}
-                    onChange={(e) => {
-                      if (e.target.value === 'custom') {
-                        setCustomTime(true);
-                        setScheduleForm({ ...scheduleForm, time: '' });
-                      } else {
-                        setCustomTime(false);
-                        setScheduleForm({ ...scheduleForm, time: e.target.value });
-                      }
-                    }}
-                  >
-                    <option value="">Select a time slot</option>
-                    {timeSlots.map(slot => (
-                      <option key={slot} value={slot}>{slot}</option>
-                    ))}
-                    <option value="custom">Other time...</option>
-                  </select>
+                <label>Session Time</label>
+                <select
+                  value={customTime ? 'custom' : scheduleForm.time}
+                  onChange={(e) => {
+                    if (e.target.value === 'custom') {
+                      setCustomTime(true);
+                      setScheduleForm({ ...scheduleForm, time: '' });
+                    } else {
+                      setCustomTime(false);
+                      setScheduleForm({ ...scheduleForm, time: e.target.value });
+                    }
+                  }}
+                >
+                  <option value="">Select a time slot</option>
+                  {timeSlots.map(slot => (
+                    <option key={slot} value={slot}>{slot}</option>
+                  ))}
+                  <option value="custom">Other time...</option>
+                </select>
 
-                  {customTime && (
-                    <input
-                      name="time"
-                      value={scheduleForm.time}
-                      onChange={updateScheduleForm}
-                      placeholder="Example: 09:30 - 12:00"
-                      style={{ marginTop: '8px' }}
-                    />
-                  )}
-                </div>
-                </div>
+                {customTime && (
+                  <input
+                    name="time"
+                    value={scheduleForm.time}
+                    onChange={updateScheduleForm}
+                    placeholder="Example: 09:30 - 12:00"
+                    style={{ marginTop: '8px' }}
+                  />
+                )}
+              </div>
+              </div>
 
               <div className="form-actions">
                 <button className="primary-button" type="submit">
