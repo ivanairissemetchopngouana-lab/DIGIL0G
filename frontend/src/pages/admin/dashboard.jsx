@@ -49,6 +49,8 @@ const initialTimetable = [
   }
 ];
 
+const levels = ['Year 1', 'Year 2', 'Year 3', 'Year 4'];
+
 export default function AdminDashboard({ user, onSignOut }) {
   const [activePage, setActivePage] = useState('overview');
   const [users, setUsers] = useState(initialUsers);
@@ -79,11 +81,13 @@ export default function AdminDashboard({ user, onSignOut }) {
   });
 
   function updateUserForm(event) {
-    setUserForm({
-      ...userForm,
-      [event.target.name]: event.target.value
-    });
-  }
+  const { name, value } = event.target;
+  setUserForm({
+    ...userForm,
+    [name]: value,
+    ...(name === 'role' ? { assignment: '' } : {})
+  });
+}
 
   function updateCourseForm(event) {
     setCourseForm({
@@ -358,15 +362,29 @@ export default function AdminDashboard({ user, onSignOut }) {
                 </div>
 
                 <div className="form-field">
-                  <label>Academic Assignment</label>
-                  <input
+                  <label>
+                    {userForm.role === 'Lecturer'
+                      ? 'Assigned Course'
+                      : userForm.role === 'Delegate'
+                      ? 'Assigned Class'
+                      : 'Assigned Level'}
+                  </label>
+                  <select
                     name="assignment"
                     value={userForm.assignment}
                     onChange={updateUserForm}
-                    placeholder="Example: Year 1 / SWE101"
-                  />
+                  >
+                    <option value="">Select...</option>
+                    {userForm.role === 'Lecturer'
+                      ? courses.map(c => (
+                          <option key={c.id} value={`${c.code} - ${c.name}`}>
+                            {c.code} - {c.name}
+                          </option>
+                        ))
+                      : levels.map(l => <option key={l}>{l}</option>)}
+                  </select>
                 </div>
-              </div>
+                </div>
 
               <div className="form-actions">
                 <button className="primary-button" type="submit">
