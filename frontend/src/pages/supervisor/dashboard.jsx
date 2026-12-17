@@ -78,7 +78,8 @@ export default function SupervisorDashboard({ user, onSignOut }) {
     course: '',
     progress: '',
     observation: '',
-    nextAction: ''
+    nextAction: '',
+    status: 'In progress'
   });
 
   const [historyPeriod, setHistoryPeriod] = useState('week');
@@ -94,11 +95,13 @@ export default function SupervisorDashboard({ user, onSignOut }) {
   function saveFollowUp(event) {
     event.preventDefault();
 
-    setFollowUps([
+     setFollowUps([
       {
         id: Date.now(),
         ...newFollowUp,
-        date: new Date().toISOString().slice(0, 10)
+        date: new Date().toISOString().slice(0, 10),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        author: user.email
       },
       ...followUps
     ]);
@@ -107,12 +110,17 @@ export default function SupervisorDashboard({ user, onSignOut }) {
       course: '',
       progress: '',
       observation: '',
-      nextAction: ''
+      nextAction: '',
+      status: 'In progress'
     });
 
     setMessage('Course follow-up saved in the local demonstration.');
   }
 
+  const selectedSchedule = assignedSchedule.filter(
+  item => item.course === newFollowUp.course
+ );
+  
   return (
     <DashboardLayout
       user={user}
@@ -346,6 +354,21 @@ export default function SupervisorDashboard({ user, onSignOut }) {
               <h3>Record a course update</h3>
             </div>
 
+            {newFollowUp.course && (
+              <div className="schedule-preview">
+                <strong>Schedule for this course</strong>
+                {selectedSchedule.length === 0 ? (
+                  <p>No sessions scheduled.</p>
+                ) : (
+                  selectedSchedule.map((item, index) => (
+                    <p key={index}>
+                      {item.day} · {item.time} · {item.room} · {item.lecturer}
+                    </p>
+                  ))
+                )}
+              </div>
+            )}
+
             <form onSubmit={saveFollowUp}>
               <div className="form-grid">
                 <div className="form-field">
@@ -397,6 +420,19 @@ export default function SupervisorDashboard({ user, onSignOut }) {
                     required
                   />
                 </div>
+                <div className="form-field">
+                  <label>Completion status</label>
+                  <select
+                    name="status"
+                    value={newFollowUp.status}
+                    onChange={updateFollowUp}
+                  >
+                    <option>Not started</option>
+                    <option>In progress</option>
+                    <option>Completed</option>
+                  </select>
+                </div>
+
               </div>
 
               <div className="form-actions">
@@ -421,11 +457,13 @@ export default function SupervisorDashboard({ user, onSignOut }) {
                 <div className="followup-record" key={item.id}>
                   <div className="followup-record-heading">
                     <strong>{item.course}</strong>
-                    <span>{item.date}</span>
+                    <span>{item.date} {item.time}</span>
                   </div>
                   <p><b>Progress:</b> {item.progress}</p>
                   <p><b>Observation:</b> {item.observation}</p>
                   <p><b>Next action:</b> {item.nextAction}</p>
+                  <p><b>Status:</b> {item.status || 'In progress'}</p>
+                  <p><b>Recorded by:</b> {item.author || 'Not recorded'}</p>
                 </div>
               ))
             )}

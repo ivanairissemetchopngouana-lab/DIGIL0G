@@ -58,10 +58,24 @@ const initialTimetable = [
     course: 'Programming Fundamentals',
     className: 'Year 1',
     lecturer: 'Sample Lecturer',
-    time: '08:00 - 10:00',
-    room: 'Room 101'
+    time: '08:00 - 12:00',
   }
 ];
+
+const levels = ['Year 1', 'Year 2', 'Year 3'];
+
+const timeSlots = ['08:00 - 12:00', '13:00 - 17:00'];
+
+function toMinutes(t) {
+  const [h, m] = t.trim().split(':');
+  return Number(h) * 60 + Number(m);
+}
+
+function overlaps(a, b) {
+  const [s1, e1] = a.split('-').map(toMinutes);
+  const [s2, e2] = b.split('-').map(toMinutes);
+  return s1 < e2 && s2 < e1;
+}
 
 export default function AdminDashboard({ user, onSignOut }) {
   const [activePage, setActivePage] = useState('overview');
@@ -71,6 +85,7 @@ export default function AdminDashboard({ user, onSignOut }) {
   const [courses, setCourses] = useState(initialCourses);
   const [timetable, setTimetable] = useState(initialTimetable);
   const [message, setMessage] = useState('');
+  const [customTime, setCustomTime] = useState(false);
 
   const [userForm, setUserForm] = useState({
     name: '',
@@ -102,15 +117,16 @@ export default function AdminDashboard({ user, onSignOut }) {
     className: 'Year 1',
     lecturer: '',
     time: '',
-    room: ''
   });
 
   function updateUserForm(event) {
-    setUserForm({
-      ...userForm,
-      [event.target.name]: event.target.value
-    });
-  }
+  const { name, value } = event.target;
+  setUserForm({
+    ...userForm,
+    [name]: value,
+    ...(name === 'role' ? { assignment: '' } : {})
+  });
+}
 
   function updateLevelForm(event) {
     setLevelForm({
@@ -381,6 +397,18 @@ export default function AdminDashboard({ user, onSignOut }) {
       return;
     }
 
+    const conflict = timetable.some(item =>
+      item.day === scheduleForm.day &&
+      overlaps(item.time, scheduleForm.time) &&
+      (item.lecturer === scheduleForm.lecturer ||
+        item.className === scheduleForm.className)
+    );
+
+    if (conflict) {
+      setMessage('Conflict: the lecturer or class is already booked at that time.');
+      return;
+    }
+
     setTimetable([
       ...timetable,
       {
@@ -395,8 +423,9 @@ export default function AdminDashboard({ user, onSignOut }) {
       className: 'Year 1',
       lecturer: '',
       time: '',
-      room: ''
     });
+
+    setCustomTime(false);
 
     setMessage('Timetable entry added to this demonstration dashboard.');
   }
@@ -549,15 +578,29 @@ export default function AdminDashboard({ user, onSignOut }) {
                 </div>
 
                 <div className="form-field">
-                  <label>Academic Assignment</label>
-                  <input
+                  <label>
+                    {userForm.role === 'Lecturer'
+                      ? 'Assigned Course'
+                      : userForm.role === 'Delegate'
+                      ? 'Assigned Class'
+                      : 'Assigned Level'}
+                  </label>
+                  <select
                     name="assignment"
                     value={userForm.assignment}
                     onChange={updateUserForm}
-                    placeholder="Example: Year 1 / SWE101"
-                  />
+                  >
+                    <option value="">Select...</option>
+                    {userForm.role === 'Lecturer'
+                      ? courses.map(c => (
+                          <option key={c.id} value={`${c.code} - ${c.name}`}>
+                            {c.code} - {c.name}
+                          </option>
+                        ))
+                      : levels.map(l => <option key={l}>{l}</option>)}
+                  </select>
                 </div>
-              </div>
+                </div>
 
               <div className="form-actions">
                 <button className="primary-button" type="submit">
@@ -1049,39 +1092,54 @@ export default function AdminDashboard({ user, onSignOut }) {
                     <option>Year 1</option>
                     <option>Year 2</option>
                     <option>Year 3</option>
-                    <option>Year 4</option>
                   </select>
                 </div>
 
                 <div className="form-field">
                   <label>Lecturer</label>
-                  <input
+                  <select
                     name="lecturer"
                     value={scheduleForm.lecturer}
                     onChange={updateScheduleForm}
-                    placeholder="Lecturer's name"
-                  />
+                  >
+                    <option value="">Select a lecturer</option>
+                    {users
+                      .filter(u => u.role === 'Lecturer' && u.status === 'Active')
+                      .map(u => <option key={u.id}>{u.name}</option>)}
+                  </select>
                 </div>
 
                 <div className="form-field">
-                  <label>Session Time</label>
+                <label>Session Time</label>
+                <select
+                  value={customTime ? 'custom' : scheduleForm.time}
+                  onChange={(e) => {
+                    if (e.target.value === 'custom') {
+                      setCustomTime(true);
+                      setScheduleForm({ ...scheduleForm, time: '' });
+                    } else {
+                      setCustomTime(false);
+                      setScheduleForm({ ...scheduleForm, time: e.target.value });
+                    }
+                  }}
+                >
+                  <option value="">Select a time slot</option>
+                  {timeSlots.map(slot => (
+                    <option key={slot} value={slot}>{slot}</option>
+                  ))}
+                  <option value="custom">Other time...</option>
+                </select>
+
+                {customTime && (
                   <input
                     name="time"
                     value={scheduleForm.time}
                     onChange={updateScheduleForm}
-                    placeholder="08:00 - 10:00"
+                    placeholder="Example: 09:30 - 12:00"
+                    style={{ marginTop: '8px' }}
                   />
-                </div>
-
-                <div className="form-field">
-                  <label>Room</label>
-                  <input
-                    name="room"
-                    value={scheduleForm.room}
-                    onChange={updateScheduleForm}
-                    placeholder="Example: Room 101"
-                  />
-                </div>
+                )}
+              </div>
               </div>
 
               <div className="form-actions">
@@ -1106,7 +1164,6 @@ export default function AdminDashboard({ user, onSignOut }) {
                     <th>Class</th>
                     <th>Lecturer</th>
                     <th>Time</th>
-                    <th>Room</th>
                     <th>Action</th>
                   </tr>
                 </thead>
@@ -1118,7 +1175,6 @@ export default function AdminDashboard({ user, onSignOut }) {
                       <td>{item.className}</td>
                       <td>{item.lecturer}</td>
                       <td>{item.time}</td>
-                      <td>{item.room || 'Not assigned'}</td>
                       <td>
                         <button
                           className="table-action"
